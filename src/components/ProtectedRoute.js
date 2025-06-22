@@ -1,13 +1,20 @@
-import React from 'react';
+// src/components/ProtectedRoute.js
+import React, { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
-// Simulamos autenticación hasta que tengas AuthContext
-const isAuthenticated = false; // ← cambiar cuando esté listo el contexto
+const ProtectedRoute = ({ children }) => {
+  const { user, token, loading } = useAuth();
 
-const ProtectedRoute = ({ children, requiredRole }) => {
-  if (!isAuthenticated) return <Navigate to="/login" />;
+  // ⏳ Mientras verifica token (refreshToken) mostramos un estado de carga
+  if (loading) {
+    return <div className="p-4">Verificando sesión...</div>;
+  }
 
-  // Lógica de roles futura: if (user.role !== requiredRole) return <Navigate to="/unauthorized" />
+  // ❌ Si no hay token ni usuario, redirige al login
+  if (!token || !user) {
+    return <Navigate to="/login" replace />;
+  }
 
   return children;
 };
