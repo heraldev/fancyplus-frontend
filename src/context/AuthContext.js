@@ -1,5 +1,6 @@
-import { createContext, useContext, useState,useEffect  } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import { jwtDecode } from 'jwt-decode';
 
 const AuthContext = createContext();
 
@@ -8,34 +9,71 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Al cargar la app intenta renovar el access token con la cookie
   useEffect(() => {
-    refreshToken().finally(() => setLoading(false)); // listo cuando termina
+    refreshToken().finally(() => setLoading(false));
   }, []);
 
-
   const register = async (userData) => {
+  try {
+    const res = await axios.post(
+      'https://www.fancyplus.digital/api/users/register',
+      userData,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        withCredentials: true,
+      }
+    );
+    return res.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+  const login = async (correo, password) => {
     try {
-      const res = await axios.post('http://localhost:5000/api/users/register', userData);
+      const res = await axios.post(
+        'https://www.fancyplus.digital/api/users/login',
+        { correo, password },
+        { withCredentials: true }
+      );
+
+      setToken(res.data.token);
+      setUser(res.data.user);
       return res.data;
     } catch (error) {
-      throw error.response?.data || { message: 'Error en el registro' };
+      throw error;
     }
   };
 
-  // Esta función ya no hace la petición al backend
-  const login = (token, user) => {
-    setToken(token);
-    setUser(user);
+  const loginWithGoogle = async (credentialResponse) => {
+    try {
+      const decoded = jwtDecode(credentialResponse.credential);
+
+      const res = await axios.post(
+        'https://www.fancyplus.digital/api/users/google-login',
+        { token: credentialResponse.credential }, // o lo que estés enviando
+        { withCredentials: true }
+      );
+
+      setToken(res.data.token);
+      setUser(res.data.user);
+      return res.data;
+    } catch (error) {
+      throw error;
+    }
   };
+
 
   const refreshToken = async () => {
     try {
-      const res = await axios.post('http://localhost:5000/api/users/refresh', null, {
-        withCredentials: true,
-      });
-
-      console.log('Token renovado:', res.data);
+      const res = await axios.post(
+        'https://www.fancyplus.digital/api/users/refresh',
+        null,
+        { withCredentials: true }
+      );
 
       setToken(res.data.accessToken);
       setUser(res.data.user || null);
@@ -46,13 +84,13 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-
-
   const logout = async () => {
     try {
-      await axios.post('http://localhost:5000/api/users/logout', null, {
-        withCredentials: true, // para enviar la cookie
-      });
+      await axios.post(
+        'https://www.fancyplus.digital/api/users/logout',
+        null,
+        { withCredentials: true }
+      );
     } catch (err) {
       console.error('Error al cerrar sesión:', err.message);
     }
@@ -61,9 +99,15 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
   };
 
+  // Dentro de AuthProvider (antes del return):
+  const updateUser = (newUserData) => {
+    setUser(prev => ({ ...prev, ...newUserData }));
+  };
 
   return (
-    <AuthContext.Provider value={{ user, token, register, login ,refreshToken, logout,loading }}>
+    <AuthContext.Provider
+      value={{ user, token, register, login,loginWithGoogle, refreshToken, logout, loading, updateUser, }}
+    >
       {children}
     </AuthContext.Provider>
   );

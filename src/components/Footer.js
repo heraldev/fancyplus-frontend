@@ -9,14 +9,14 @@ import {
 
 const Footer = () => {
   return (
-    <footer className="bg-gray-800 text-white py-10 mt-10">
+    <footer className="bg-gray-800 text-white py-10">
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
         {/* Columna 1: Dirección */}
         <div>
           <h3 className="text-lg font-semibold mb-2">Dirección</h3>
-          <p>Av. Salud 1234</p>
-          <p>Santiago, Chile</p>
-          <p>Tel: +56 9 1234 5678</p>
+          <p>Av. Oyamel</p>
+          <p>Santiago de Queretaro, Queretaro</p>
+          <p>Tel: +52 442 124 5678</p>
         </div>
 
         {/* Columna 2: Redes sociales */}
